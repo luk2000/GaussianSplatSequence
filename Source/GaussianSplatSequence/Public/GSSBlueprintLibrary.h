@@ -13,6 +13,7 @@
  * Python:
  *   import unreal
  *   lib = unreal.GSSBlueprintLibrary
+ *   ok, msg = lib.run_full_pipeline()      # everything in one go
  *   ok, msg = lib.export_camera_sequence()
  *   ok, msg = lib.convert_depth_for_all_frames()
  *   ok, msg = lib.launch_training()
@@ -23,6 +24,10 @@ class GAUSSIANSPLATSEQUENCE_API UGSSBlueprintLibrary : public UBlueprintFunction
 	GENERATED_BODY()
 
 public:
+	/** Export cameras -> Movie Render Queue -> point clouds -> LichtFeld training. Returns when rendering has started. */
+	UFUNCTION(BlueprintCallable, Category = "Gaussian Splat Sequence")
+	static bool RunFullPipeline(FString& Message);
+
 	/** Exports the current camera (at the current Sequencer frame) as COLMAP. */
 	UFUNCTION(BlueprintCallable, Category = "Gaussian Splat Sequence")
 	static bool ExportCurrentCamera(FString& Message);

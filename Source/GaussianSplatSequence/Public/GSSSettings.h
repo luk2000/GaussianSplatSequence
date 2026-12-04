@@ -82,6 +82,28 @@ class GAUSSIANSPLATSEQUENCE_API UGSSSettings : public UObject
 public:
 	static UGSSSettings* Get() { return GetMutableDefault<UGSSSettings>(); }
 
+	// ---------------------------------------------------------------- Full pipeline
+
+	/**
+	 * Optional Movie Render Queue preset (Primary Config) for "Run Full Pipeline": anti-aliasing,
+	 * warm-up, console variables etc. Empty = default settings. Output directory, file names and
+	 * resolution are always set by the plugin.
+	 */
+	UPROPERTY(EditAnywhere, config, Category = "0 | Full Pipeline", meta = (AllowedClasses = "/Script/MovieRenderPipelineCore.MoviePipelinePrimaryConfig"))
+	TSoftObjectPtr<UObject> RenderPreset;
+
+	/** Make sure the render job has the depth pass (MovieRenderQueue_WorldDepth), PNG output and single-layer EXR output. */
+	UPROPERTY(EditAnywhere, config, Category = "0 | Full Pipeline")
+	bool bAutoConfigureRender = true;
+
+	/** Text that identifies the depth pass in the rendered file names. */
+	UPROPERTY(EditAnywhere, config, Category = "0 | Full Pipeline", AdvancedDisplay)
+	FString DepthPassMatch = TEXT("WorldDepth");
+
+	/** Rendered frames go to <Output>/<RenderSubfolder> (emptied at the start of every full pipeline run). */
+	UPROPERTY(EditAnywhere, config, Category = "0 | Full Pipeline", AdvancedDisplay)
+	FString RenderSubfolder = TEXT("_render");
+
 	// ---------------------------------------------------------------- Output
 
 	/** Dataset root. Every frame becomes <Output>/<FramePrefix><frame>/{images, sparse/0}. */

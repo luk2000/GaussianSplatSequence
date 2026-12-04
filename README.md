@@ -25,9 +25,24 @@ Movie Render Queue/Graph  ──► Beauty PNG + Depth EXR ─┼─► frame_XX
 2. Projekt-`.uproject` neu öffnen, die Frage nach dem Kompilieren mit Ja beantworten (C++-Toolchain für UE 5.7 nötig). Alternativ: Rechtsklick auf `.uproject` → *Generate Visual Studio project files* → bauen.
 3. **Window → Gaussian Splat Sequence** öffnen.
 
-Abhängigkeiten sind nur Engine-Module und das (standardmäßig aktive) Plugin *LevelSequenceEditor*.
+Abhängigkeiten sind nur Engine-Module und die Plugins *LevelSequenceEditor* und *Movie Render Queue* (beide werden automatisch aktiviert).
 
 ## Workflow
+
+### Alles auf einen Klick: „Run Full Pipeline“
+1. Level Sequence des Shots im Sequencer öffnen, Shot-Kamera im Outliner auswählen.
+2. Einmalig im Panel setzen: **Output Directory**, **Image Width/Height** (Render-Auflösung), **LichtFeld Executable**, optional ein **Render Preset** (Movie-Render-Queue-Preset für Anti-Aliasing, Warm-up usw.).
+3. **Run Full Pipeline** drücken. Das Plugin
+   * exportiert die Kameras aller Frames (wie *Export Camera Sequence*; alte Frame-Ordner eines früheren, längeren Laufs werden entfernt),
+   * rendert die Sequence mit der **Movie Render Queue** nach `<Output>/_render` – mit automatisch ergänztem Tiefen-Pass (`MovieRenderQueue_WorldDepth`), PNG-Beauty und einschichtigem EXR, Auflösung und Dateinamen setzt das Plugin selbst,
+   * findet danach die gerenderten Dateien, wandelt die Tiefe in Punktwolken (alle Einstellungen aus Schritt 3 gelten) und
+   * startet das LichtFeld-Training. Ergebnis: `<Output>/trained/frame_XXXX.ply`.
+
+   Fortschritt und Fehler erscheinen als Benachrichtigungen unten rechts und im Output Log (`LogGaussianSplatSequence`). Deine eigene Movie-Render-Queue-Liste wird während des Laufs gesichert und danach wiederhergestellt.
+
+> Die Movie Render Queue rendert die **Kamera aus dem Camera-Cut-Track** der Sequence. Die ausgewählte Kamera muss diese Kamera sein, sonst passen Bilder und exportierte Kameraposen nicht zusammen.
+
+Die einzelnen Schritte gibt es weiterhin als eigene Knöpfe:
 
 ### 1. Kameras exportieren
 * **Output Directory** setzen, z. B. `D:/Splats/Shot010`.
@@ -134,6 +149,8 @@ Editor-Python in Unreal:
 ```python
 import unreal
 lib = unreal.GSSBlueprintLibrary
+print(lib.run_full_pipeline())          # alles in einem Durchgang
+# oder einzeln:
 print(lib.export_camera_sequence())
 print(lib.convert_depth_for_all_frames())
 print(lib.launch_training())

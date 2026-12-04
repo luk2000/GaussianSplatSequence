@@ -30,6 +30,8 @@ public class GaussianSplatSequence : ModuleRules
 			"MovieScene",
 			"LevelSequence",
 			"LevelSequenceEditor",
+			"MovieRenderPipelineCore",
+			"MovieRenderPipelineEditor",
 		});
 	}
 }

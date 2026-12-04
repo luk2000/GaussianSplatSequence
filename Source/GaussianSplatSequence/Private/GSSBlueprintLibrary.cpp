@@ -15,6 +15,11 @@ namespace
 	}
 }
 
+bool UGSSBlueprintLibrary::RunFullPipeline(FString& Message)
+{
+	return Report(GSSPipeline::RunFullPipeline(*UGSSSettings::Get()), Message);
+}
+
 bool UGSSBlueprintLibrary::ExportCurrentCamera(FString& Message)
 {
 	return Report(GSSPipeline::ExportCurrentCamera(*UGSSSettings::Get()), Message);

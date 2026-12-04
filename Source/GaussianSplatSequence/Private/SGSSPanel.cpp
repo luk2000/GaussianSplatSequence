@@ -62,6 +62,26 @@ void SGSSPanel::Construct(const FArguments& InArgs)
 
 				+ SVerticalBox::Slot().AutoHeight().Padding(0, 0, 0, 4)
 				[
+					SectionHeader(LOCTEXT("FullPipeline", "One click: select the shot camera, open the sequence, press Run"))
+				]
+				+ SVerticalBox::Slot().AutoHeight().Padding(2, 0, 2, 10)
+				[
+					SNew(SButton)
+					.HAlign(HAlign_Center)
+					.ContentPadding(FMargin(12.0f, 6.0f))
+					.ButtonStyle(FAppStyle::Get(), "PrimaryButton")
+					.Text(LOCTEXT("RunFull", "Run Full Pipeline  (Export -> Render -> Point Clouds -> Train)"))
+					.ToolTipText(LOCTEXT("RunFullTip", "Exports the cameras of the open level sequence, renders beauty + depth with Movie Render Queue, converts the depth to point clouds and trains every frame in LichtFeld Studio. Result: <Output>/trained/frame_XXXX.ply."))
+					.IsEnabled_Lambda([]() { return !GSSPipeline::IsFullPipelineRunning(); })
+					.OnClicked_Lambda([this]()
+					{
+						ShowResult(GSSPipeline::RunFullPipeline(*UGSSSettings::Get()));
+						return FReply::Handled();
+					})
+				]
+
+				+ SVerticalBox::Slot().AutoHeight().Padding(0, 0, 0, 4)
+				[
 					SectionHeader(LOCTEXT("Step1", "1. Cameras -> COLMAP"))
 				]
 				+ SVerticalBox::Slot().AutoHeight()

@@ -49,6 +49,15 @@ namespace GSSPipeline
 	/** Writes the script and starts it in a separate console. */
 	FGSSResult LaunchTraining(const UGSSSettings& Settings);
 
+	/**
+	 * One click: export the camera sequence, render it with Movie Render Queue (beauty + depth),
+	 * convert depth to point clouds and start LichtFeld training. Returns once rendering has started;
+	 * the remaining steps run automatically when the render finishes (progress via notifications).
+	 */
+	FGSSResult RunFullPipeline(const UGSSSettings& Settings);
+
+	bool IsFullPipelineRunning();
+
 	/** Frame folders (<prefix><number>) found under the output directory, sorted by frame. */
 	TArray<TPair<int32, FString>> FindFrameFolders(const UGSSSettings& Settings);
 
